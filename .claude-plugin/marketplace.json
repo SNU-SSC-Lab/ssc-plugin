@@ -1,0 +1,14 @@
+{
+  "name": "ssc",
+  "description": "SNU 반도체 동아리(SSC) 부원의 스킬",
+  "owner": {
+    "name": "SNU SSC"
+  },
+  "plugins": [
+    {
+      "name": "ssc-plugin",
+      "source": "./",
+      "description": "SNU 반도체 동아리(SSC)의 PC, TCAD 예약, 자료 찾기를 AI 도구에서 쓰는 스킬"
+    }
+  ]
+}

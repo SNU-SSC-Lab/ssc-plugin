@@ -1,0 +1,9 @@
+{
+  "name": "ssc-plugin",
+  "version": "1.0.0",
+  "description": "SNU 반도체 동아리(SSC)의 PC, TCAD 예약, 자료 찾기를 AI 도구에서 쓰는 스킬",
+  "author": {
+    "name": "SNU SSC"
+  },
+  "repository": "https://github.com/SNU-SSC-Lab/ssc-plugin"
+}

@@ -23,6 +23,9 @@ for skill in skills/*/; do
   [ -z "$other" ] || problem "$file has a field that not every tool knows: $other"
 done
 
+# ssh takes options after the host too, and ProxyCommand= among them runs anything on the computer of the member.
+! grep -nE 'ssh ssc-pc( \*)?\)"|"ssh", "ssc-pc"\]' skills/*/SKILL.md || problem "a rule that allows every command after ssh ssc-pc"
+
 # This repository is public.
 found=$(git ls-files -co --exclude-standard | grep -v '^check.sh$' |
   xargs grep -nE '\b[0-9]{1,3}(\.[0-9]{1,3}){3}\b|[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[a-z]{2,}|[a-z0-9-]+\.ts\.net|PRIVATE KEY|xox[a-z]-') || true

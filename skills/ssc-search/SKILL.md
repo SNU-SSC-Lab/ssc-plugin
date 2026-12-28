@@ -5,7 +5,7 @@ description: SSC 동아리의 Notion과 공개 Slack 채널에서 세션 일정,
 
 # 동아리 자료 찾기
 
-`ssh ssc-pc ssc-search …`로 찾는다. `ssh`와 `ssc-pc` 사이에 옵션을 넣지 않는다. 연결되지 않으면 스킬 `ssc-setup`을 먼저 한다.
+`ssh ssc-pc ssc-search …`로 찾는다. `ssh ssc-pc` 앞뒤에 옵션을 넣지 않는다. 연결되지 않으면 스킬 `ssc-setup`을 먼저 한다.
 
 ```bash
 ssh ssc-pc ssc-search --help

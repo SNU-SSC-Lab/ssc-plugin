@@ -5,7 +5,7 @@ description: SSC 동아리 PC의 TCAD(Synopsys Sentaurus)를 예약하고 계산
 
 # TCAD 예약하고 돌리기
 
-모든 명령은 `ssh ssc-pc <명령>`으로 부원의 계정에서 돈다. `ssh`와 `ssc-pc` 사이에 옵션을 넣지 않는다. 넣으면 부원이 허용해 둔 명령이 아니라서 매번 묻게 된다. 연결되지 않으면 스킬 `ssc-setup`을 먼저 한다.
+모든 명령은 `ssh ssc-pc <명령>`으로 부원의 계정에서 돈다. `ssh ssc-pc` 앞뒤에 옵션을 넣지 않는다. `ssc-tcad` 명령은 전체를 따옴표로 묶지 않는다. 부원이 허용해 둔 명령은 `ssh ssc-pc ssc-tcad`로 시작하는 것뿐이다. 연결되지 않으면 스킬 `ssc-setup`을 먼저 한다.
 
 ## 먼저 읽는다
 
@@ -20,19 +20,19 @@ ssh ssc-pc ssc-tcad
 
 - 언제부터 언제까지인지, 전체인지 구조 편집인지 정해지지 않았으면 부원에게 묻는다. "내일 오후"처럼 넓은 말은 빈 시간을 보고 하나를 제안한다.
 - 예약한 뒤에는 `ssc-tcad`를 다시 불러 들어간 것을 확인하고, 시작과 끝을 부원에게 말한다.
-- `ssh`를 거치면 따옴표가 한 번 벗겨진다. 빈칸이 든 시각은 바깥에 따옴표를 한 겹 더 쓴다.
+- `ssh`를 거치면 따옴표가 한 번 벗겨진다. 빈칸이 든 시각마다 따옴표를 두 겹 쓴다.
 
   ```bash
-  ssh ssc-pc "ssc-tcad reserve all '12-30 09:00' '12-30 18:00'"
+  ssh ssc-pc ssc-tcad reserve all "'12-30 09:00'" "'12-30 18:00'"
   ```
 
 ## 계산을 돌린다
 
 1. `ssc-tcad`로 지금 부원의 예약이 있는지 본다. 없으면 돌리지 않는다. 먼저 예약을 권한다. 예약 없이 켠 TCAD는 PC가 닫는다.
-2. 파일을 보낸다. 부원의 홈 폴더 아래에 일마다 폴더 하나를 쓴다. 이미 있는 폴더에 덮어쓰기 전에는 묻는다.
+2. 파일을 보낸다. 부원의 홈 폴더 아래에 일마다 새 폴더 하나를 쓴다. 폴더가 이미 있으면 첫 줄이 실패한다. 그때는 이름을 바꾸거나, 앞의 결과를 덮어써도 되는지 부원에게 묻는다.
 
    ```bash
-   ssh ssc-pc "mkdir -p runs/<이름>"
+   ssh ssc-pc "mkdir -p runs && mkdir runs/<이름>"
    scp <파일들> ssc-pc:runs/<이름>/
    ```
 
@@ -42,7 +42,7 @@ ssh ssc-pc ssc-tcad
    ssh ssc-pc 'cd runs/<이름> && { nohup sdevice <파일>.cmd > run.log 2>&1 < /dev/null & echo "PID $!"; }'
    ```
 
-4. 진행은 로그로 본다. `ssh ssc-pc "tail -n 20 runs/<이름>/run.log; pgrep -u \$USER -a sdevice"`
+4. 진행은 로그로 본다. `ssh ssc-pc 'tail -n 20 runs/<이름>/run.log; pgrep -u $USER -a sdevice'`
 5. 끝나면 로그의 마지막 줄과 오류를 확인하고, 필요한 결과만 `scp`로 가져온다.
 
 예약이 끝날 때까지 계산이 안 끝날 것 같으면 미리 말하고 연장을 권한다.

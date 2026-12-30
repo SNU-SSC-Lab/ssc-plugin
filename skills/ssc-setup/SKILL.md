@@ -19,23 +19,27 @@ description: SSC 동아리 PC(ssc-pc)에 AI 도구가 비밀번호 없이 들어
 
 세 가지를 한꺼번에 묻는다.
 
-- PC의 계정 이름. `ssc07` 같은 모양이다.
+- PC의 계정 이름. `ssc00` 같은 모양이다.
 - PC의 주소. 부원의 Tailscale 앱에서 `ssc-pc`를 누르면 보인다. 목록에 없으면 운영진에게 초대를 받아야 한다. 여기서 멈춘다.
-- PC에 한 번 로그인해서 첫 비밀번호를 바꿨는가. 안 바꿨으면 부원이 터미널에서 `ssh <계정>@<주소>`로 들어가 먼저 바꾼다. 바꾸면 연결이 끊기는 것이 정상이다.
+- PC에 한 번 로그인해서 첫 비밀번호를 바꿨는가. 안 바꿨으면 부원이 터미널(Windows는 PowerShell)에서 `ssh <계정>@<주소>`로 들어가 먼저 바꾼다. 바꾸면 연결이 끊기는 것이 정상이다.
 
 비밀번호는 묻지 않는다. 부원이 알려 주려고 하면 말린다.
 
 ## 2. 키를 만들고 이름을 붙인다
 
-`~/.ssh/ssc_pc`가 없을 때만 키를 만든다. `<기기>`는 부원이 알아볼 이 기기의 이름이고 영어로 쓴다. 기기를 잃어버렸을 때 어느 키를 지울지 알게 한다.
+`~/.ssh/ssc_pc`가 없을 때만 키를 만든다. `.ssh` 폴더가 없으면 먼저 만든다. `<기기>`는 부원이 알아볼 이 기기의 이름이고 영어로 쓴다. 기기를 잃어버렸을 때 어느 키를 지울지 알게 한다.
+
+macOS와 Linux(bash·zsh):
 
 ```bash
+mkdir -p ~/.ssh
 ssh-keygen -t ed25519 -N "" -f ~/.ssh/ssc_pc -C ssc-pc-<기기>
 ```
 
-Windows PowerShell 5.1에서는 위의 줄이 되지 않는다. 아래 줄을 쓴다. `$PSVersionTable.PSVersion`의 첫 숫자가 5면 이것이다.
+Windows PowerShell(명령 프롬프트가 아니라 PowerShell에서 실행한다. `$PSVersionTable.PSVersion` 첫 숫자가 5이면 `-N '""'`, 7 이상이면 `-N ""`을 쓴다):
 
 ```powershell
+New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
 ssh-keygen -t ed25519 -N '""' -f "$HOME\.ssh\ssc_pc" -C ssc-pc-<기기>
 ```
 
@@ -57,10 +61,10 @@ Host ssc-pc
 
 ## 3. 부원이 비밀번호를 한 번 넣는다
 
-AI는 비밀번호를 넣지 못한다. 아래 한 줄을 부원에게 보여 주고, 자기 터미널에서 돌려 달라고 한다. PowerShell과 bash에서 같은 줄이다.
+AI는 비밀번호를 넣지 못한다. 아래 한 줄을 부원에게 보여 주고, 자기 터미널에서 돌려 달라고 한다. Windows에서는 명령 프롬프트(cmd)가 아니라 PowerShell에서 돌리게 한다. PowerShell 5.1·7과 bash에서 같은 줄이다(줄 끝 `\r`과 UTF-8 BOM을 PC 쪽에서 떼고 적는다).
 
 ```bash
-cat ~/.ssh/ssc_pc.pub | ssh ssc-pc "umask 077; mkdir -p .ssh; cat >> .ssh/authorized_keys"
+cat ~/.ssh/ssc_pc.pub | ssh ssc-pc "umask 077; mkdir -p .ssh; tr -d '\r' | sed '1s/^\xef\xbb\xbf//' >> .ssh/authorized_keys"
 ```
 
 처음에는 PC의 키를 믿을지 묻는다. `yes`를 넣는다. 비밀번호를 다섯 번 틀리면 한 시간 막힐 수 있다.

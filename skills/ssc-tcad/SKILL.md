@@ -36,10 +36,10 @@ ssh ssc-pc ssc-tcad
    scp <파일들> ssc-pc:runs/<이름>/
    ```
 
-3. 몇 초 안에 끝나는 것이 아니면 뒤에서 돌린다. 연결이 끊겨도 계산이 남는다. 모양을 바꾸면 `ssh`가 계산이 끝날 때까지 붙들리므로 아래 그대로 쓴다.
+3. 몇 초 안에 끝나는 것이 아니면 뒤에서 돌린다. 연결이 끊겨도 계산이 남는다. 모양을 바꾸면 `ssh`가 계산이 끝날 때까지 붙들리므로 아래 그대로 쓴다(Windows에서는 명령 프롬프트가 아니라 PowerShell에서 실행한다).
 
    ```bash
-   ssh ssc-pc 'cd runs/<이름> && { nohup sdevice <파일>.cmd > run.log 2>&1 < /dev/null & echo "PID $!"; }'
+   ssh ssc-pc 'cd runs/<이름> && { nohup sdevice <파일>.cmd > run.log 2>&1 < /dev/null & echo PID $!; }'
    ```
 
 4. 진행은 로그로 본다. `ssh ssc-pc 'tail -n 20 runs/<이름>/run.log; pgrep -u $USER -a sdevice'`
@@ -52,7 +52,7 @@ ssh ssc-pc ssc-tcad
 - 부원의 예약 시간 안에서 부원이 시킨 계산은 묻지 않고 돌린다.
 - **다른 부원의 예약을 이어받기 전에는 반드시 묻는다.** 앞사람의 예약이 끝나기 때문이다.
 - 예약을 끝내거나 취소하기 전에 묻는다.
-- 운영자용 명령(`stop`)은 부원이 이름과 이유를 말했을 때만 쓴다.
+- 운영자용 명령(`stop`)은 부원이 계정과 이유를 말했을 때만 쓴다.
 - 비밀번호, 키, 라이선스 파일, TCAD의 설치 파일을 저장소나 다른 서비스에 올리지 않는다.
 
 그림 화면이 필요한 `swb`, `sde`, `svisual`의 창은 이 스킬로 열지 않는다. 부원이 원격 데스크톱이나 MobaXterm으로 연다.

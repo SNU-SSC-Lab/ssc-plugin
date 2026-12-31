@@ -26,17 +26,27 @@ done
 # ssh takes options after the host too, and ProxyCommand= among them runs anything on the computer of the member.
 ! grep -nE 'ssh ssc-pc( \*)?\)"|"ssh", "ssc-pc"\]' skills/*/SKILL.md || problem "a rule that allows every command after ssh ssc-pc"
 
+# The program on the PC refuses a date that is past.
+! grep -nE '[0-9]-[0-9]{2} [0-9]{2}:[0-9]{2}' skills/*/SKILL.md || problem "an example with a date that will be past"
+
 # This repository is public.
 found=$(git ls-files -co --exclude-standard | grep -v '^check.sh$' |
   xargs grep -nE '\b[0-9]{1,3}(\.[0-9]{1,3}){3}\b|[A-Za-z0-9._-]+@[A-Za-z0-9-]+\.[a-z]{2,}|[a-z0-9-]+\.ts\.net|PRIVATE KEY|xox[a-z]-') || true
 [ -z "$found" ] || problem "an address, an email or a key: $found"
 
 base=${1:-origin/main}
-if git rev-parse -q --verify "$base^{commit}" >/dev/null && ! git diff --quiet "$base" -- skills plugin.json .claude-plugin .agents; then
+if ! git rev-parse -q --verify "$base^{commit}" >/dev/null; then
+  echo "skipped: whether the version changed with the skills (no commit $base)"
+elif ! git diff --quiet "$base" -- skills plugin.json .claude-plugin .agents; then
   [ "$(git show "$base:plugin.json" 2>/dev/null | sed -n 's/.*"version": *"\([^"]*\)".*/\1/p')" != "$(version plugin.json)" ] ||
     problem "the skills changed, but not the version"
 fi
 
-! command -v claude >/dev/null || claude plugin validate --strict . >/dev/null 2>&1 || problem "claude plugin validate --strict ."
-! command -v agy >/dev/null || agy plugin validate --strict . >/dev/null 2>&1 || problem "agy plugin validate --strict ."
+for tool in claude agy; do
+  if command -v "$tool" >/dev/null; then
+    "$tool" plugin validate --strict . >/dev/null 2>&1 || problem "$tool plugin validate --strict ."
+  else
+    echo "skipped: $tool plugin validate --strict . (no $tool on this computer)"
+  fi
+done
 [ "$failed" = 0 ] && echo "ok"

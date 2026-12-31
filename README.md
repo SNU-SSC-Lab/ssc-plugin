@@ -48,7 +48,7 @@ agy plugin install https://github.com/SNU-SSC-Lab/ssc-plugin
 - 스킬의 머리말에는 세 도구가 모두 아는 필드만 쓴다(`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`).
 - 저장소는 공개다. 주소, 사람 이름, 이메일, 비밀번호, 키를 넣지 않는다.
 - 무엇이든 고치면 `plugin.json`과 `.claude-plugin/plugin.json`의 `version`을 함께 올린다. 도구는 버전이 같으면 새로 받지 않는다.
-- 머지하기 전에 `bash check.sh`를 돌린다. Claude Code와 Antigravity CLI가 있으면 두 도구의 검사도 함께 돈다.
+- 머지하기 전에 `bash check.sh`를 돌린다. Claude Code와 Antigravity CLI가 있으면 두 도구의 검사도 함께 돌고, 없으면 `skipped`로 건너뛴 것을 말한다. GitHub의 검사에는 두 도구가 없다.
 
 ## 라이선스
 

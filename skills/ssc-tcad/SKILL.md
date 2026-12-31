@@ -23,8 +23,10 @@ ssh ssc-pc ssc-tcad
 - `ssh`를 거치면 따옴표가 한 번 벗겨진다. 빈칸이 든 시각마다 따옴표를 두 겹 쓴다.
 
   ```bash
-  ssh ssc-pc ssc-tcad reserve all "'12-30 09:00'" "'12-30 18:00'"
+  ssh ssc-pc ssc-tcad reserve all "'<월-일> 09:00'" "'<월-일> 18:00'"
   ```
+
+  `<월-일>`은 예약할 날짜로 바꾼다. 모양은 `--help`에 나온 내일 날짜의 예시와 같다.
 
 ## 계산을 돌린다
 

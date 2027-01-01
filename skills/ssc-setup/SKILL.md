@@ -5,69 +5,104 @@ description: SSC 동아리 PC(ssc-pc)에 AI 도구가 비밀번호 없이 들어
 
 # 동아리 PC에 연결하기
 
-끝나면 이 기기에서 `ssh ssc-pc <명령>`이 비밀번호 없이 돈다. 한 기기에서 한 번만 한다.
+끝나면 이 기기에서 `ssh ssc-pc <명령>`이 비밀번호 없이 돈다. 한 기기에서 한 번만 한다. 부원이 하는 일은 둘이다. 계정 이름을 말하고, 자기 터미널에서 `ssh ssc-pc-key`를 돌린다. 나머지는 모두 AI가 한다. 부원이 터미널을 처음 쓴다고 보고 쉬운 말로 안내한다.
 
-먼저 `ssh -o BatchMode=yes -o ConnectTimeout=10 ssc-pc whoami`를 돌린다. 나온 말에 따라 한다.
+**비밀번호는 묻지도, 받지도, 넣지도 않는다.** 부원이 알려 주려고 하면 말린다.
 
-- 계정 이름이 나오면 이미 되어 있다. 끝낸다.
-- `Could not resolve hostname`이나 `Permission denied`면 1번으로 간다.
-- `Host key verification failed`뿐이고 아래의 긴 경고가 없으면 PC에 처음 붙는 것이다. 2번의 설정을 확인하고 3번으로 간다.
-- `Connection timed out`이면 이 기기의 Tailscale이나 PC가 꺼진 것이다. 설정을 고치지 않는다. 부원에게 Tailscale을 켜 달라고 하고, 그래도 안 되면 운영진에게 묻게 한다.
-- `REMOTE HOST IDENTIFICATION HAS CHANGED`면 멈춘다. 다른 기계가 PC인 척하는 것일 수 있다. 저장된 키를 지우지 말고 운영진에게 먼저 묻게 한다.
+Codex처럼 명령을 격리 공간(sandbox)에서 돌리는 도구면 이 스킬의 명령은 처음부터 격리 밖에서 돌리게 승인을 받는다. 격리 안에서는 `ssh`가 부원의 설정을 보지 못하고 엉뚱한 `Permission denied`를 낸다. `tailscale`도 막힌다.
 
-## 1. 부원에게 묻는다
+먼저 `ssh -o BatchMode=yes -o ConnectTimeout=10 ssc-pc whoami`를 돌린다. 나온 말에 따라 한다. 여기서도, 모두 마친 뒤에 연결이 안 될 때도 같다.
 
-세 가지를 한꺼번에 묻는다.
+| 나온 말 | 할 일 |
+| --- | --- |
+| 계정 이름 | 이미 되어 있다. 끝낸다 |
+| `Could not resolve hostname`, `Permission denied`, `Too many authentication failures` | 1번부터 한다 |
+| `Password change required` | 2번의 `Host ssc-pc-key`가 있는지 보고 3번을 한다 |
+| `Connection timed out`, `Operation timed out` | 설정을 고치지 않는다. 부원에게 Tailscale을 켜 달라고 한다. 그래도 안 되면 PC가 꺼진 것일 수 있으니 운영진에게 묻게 한다 |
+| `Host key verification failed` | `~/.ssh/ssc_pc.hosts`가 없으면 1번부터 한다. 있으면 2번의 줄과 글자까지 같은지 본다. 같은데도 나오면 멈춘다 |
+| `REMOTE HOST IDENTIFICATION HAS CHANGED` | 바로 위와 같다 |
+| `Bad owner or permissions` (Windows) | 그 파일을 다른 계정도 고칠 수 있어서 `ssh`가 거절했다. 권한을 직접 고치지 않는다. 멈추고 나온 말을 운영진에게 보이게 한다 |
 
-- PC의 계정 이름. `ssc00` 같은 모양이다.
-- PC의 주소. 부원의 Tailscale 앱에서 `ssc-pc`를 누르면 보인다. 목록에 없으면 운영진에게 초대를 받아야 한다. 여기서 멈춘다.
-- PC에 한 번 로그인해서 첫 비밀번호를 바꿨는가. 안 바꿨으면 부원이 터미널(Windows는 PowerShell)에서 `ssh <계정>@<주소>`로 들어가 먼저 바꾼다. 바꾸면 연결이 끊기는 것이 정상이다.
+호스트 키 때문에 멈출 때는 다른 기계가 PC인 척하는 것일 수 있다고 말하고 운영진에게 먼저 묻게 한다. 저장된 키를 지우거나 확인을 끄지 않는다.
 
-비밀번호는 묻지 않는다. 부원이 알려 주려고 하면 말린다.
+## 1. 주소를 찾고 계정을 묻는다
 
-## 2. 키를 만들고 이름을 붙인다
+`tailscale status`를 돌린다. 이름이 `ssc-pc`이거나 `ssc-pc.`으로 시작하는 줄의 첫 칸이 PC의 주소다. 그런 명령이 없다고 나오면 앱 안에 있는 것을 쓴다.
 
-`~/.ssh/ssc_pc`가 없을 때만 키를 만든다. `.ssh` 폴더가 없으면 먼저 만든다. `<기기>`는 부원이 알아볼 이 기기의 이름이고 영어로 쓴다. 기기를 잃어버렸을 때 어느 키를 지울지 알게 한다.
+- Windows(PowerShell): `& "C:\Program Files\Tailscale\tailscale.exe" status`
+- macOS: `/Applications/Tailscale.app/Contents/MacOS/Tailscale status`
 
-macOS와 Linux(bash·zsh):
+`Tailscale is stopped`나 `Logged out`이면 부원이 앱을 켜고 로그인한다. `ssc-pc`가 없으면 부원이 운영진에게 받은 초대 링크를 먼저 수락한다. 명령을 끝내 돌리지 못할 때만 부원에게 앱의 기기 목록에서 `ssc-pc`의 주소를 봐 달라고 한다.
+
+부원에게는 PC의 계정 이름 하나만 묻는다. `ssc00` 같은 모양이다.
+
+## 2. 파일 셋을 만든다
+
+**키.** `~/.ssh/ssc_pc`가 없을 때만 만든다. `<기기>`는 부원이 알아볼 이 기기의 이름이고 영문자, 숫자, `-`만 쓴다. 작은따옴표가 들어가면 모든 SSH 연결이 안 된다. 기기를 잃어버렸을 때 어느 키를 지울지 알게 한다.
 
 ```bash
 mkdir -p ~/.ssh
 ssh-keygen -t ed25519 -N "" -f ~/.ssh/ssc_pc -C ssc-pc-<기기>
 ```
 
-Windows PowerShell(명령 프롬프트가 아니라 PowerShell에서 실행한다. `$PSVersionTable.PSVersion` 첫 숫자가 5이면 `-N '""'`, 7 이상이면 `-N ""`을 쓴다):
+Windows에서는 Windows에 들어 있는 `ssh-keygen`을 쓴다. Git Bash의 것으로 만들면 부원의 터미널에서 `bad permissions`가 나오고 키가 통하지 않을 수 있다.
+
+- Git Bash: 위에서 `ssh-keygen`을 `/c/Windows/System32/OpenSSH/ssh-keygen.exe`로 바꾼다.
+- PowerShell: 아래를 돌린다. `$PSVersionTable.PSVersion` 첫 숫자가 5이면 `-N '""'`, 7이면 `-N ""`을 쓴다.
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
 ssh-keygen -t ed25519 -N '""' -f "$HOME\.ssh\ssc_pc" -C ssc-pc-<기기>
 ```
 
-`~/.ssh/config`에 `Host ssc-pc`가 없으면 아래를 파일의 **맨 앞**에 더한다. 뒤에 두면 앞의 `Host *`가 계정 이름을 먼저 정한다. 이미 있으면 그 블록만 고친다.
+**PC의 호스트 키.** `~/.ssh/ssc_pc.hosts`에 아래 한 줄을 그대로 적는다. 접속한 곳이 진짜 동아리 PC인지 `ssh`가 이 줄과 견준다. 그래서 부원에게 `yes`를 묻지 않는다.
 
 ```text
-Host ssc-pc
+* ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDqU+FRyrKb8jEHys15tWms9ZkQw+iW5dUMquRDTgOLL
+```
+
+**설정.** `~/.ssh/config`의 **맨 앞**에 아래를 더한다. 뒤에 두면 앞의 `Host *`가 계정 이름을 먼저 정한다. `ssc-pc`의 블록이 이미 있으면 먼저 지운다. 있던 자리에서 고치면 그 앞의 줄이 이긴다. `<공개 키>`는 `~/.ssh/ssc_pc.pub`의 한 줄 전체다.
+
+```text
+Host ssc-pc ssc-pc-key
     HostName <주소>
     User <계정>
     IdentityFile ~/.ssh/ssc_pc
     IdentitiesOnly yes
+    UserKnownHostsFile ~/.ssh/ssc_pc.hosts
+    StrictHostKeyChecking yes
+
+Host ssc-pc-key
+    PubkeyAuthentication no
+    RequestTTY yes
+    RemoteCommand k='<공개 키>'; umask 077; mkdir -p .ssh; grep -qsxF "$k" .ssh/authorized_keys || echo "$k" >> .ssh/authorized_keys && echo DONE
+
+Host *
 ```
 
-- 고치기 전에 `config`를 `config.bak`으로 복사한다. 다른 줄은 건드리지 않는다.
-- 파일을 고치는 도구로 쓴다. 인코딩은 BOM이 없는 UTF-8이다. PowerShell의 `>>`로 더하면 UTF-16이 되어 모든 SSH 연결이 안 된다.
-- `ssh -G ssc-pc`를 돌려 `hostname`과 `user`가 맞는지 본다. 오류가 나오면 `config.bak`으로 되돌린다.
+- 끝의 `Host *`를 빼지 않는다. 없으면 부원의 파일 맨 앞에 있던 `Include` 같은 줄이 `ssc-pc-key`에만 듣고, 다른 접속이 안 될 수 있다.
+- `config`가 이미 있으면 고치기 전에 `config.bak-<날짜와 시각>`으로 복사한다. 다른 줄은 건드리지 않는다.
+- 두 파일은 파일을 고치는 도구로 쓴다. 인코딩은 BOM이 없는 UTF-8이다. PowerShell의 `>>`로 더하면 UTF-16이 되어 모든 SSH 연결이 안 된다.
+- `ssh -G ssc-pc`를 돌려 `hostname`과 `user`가 맞는지 본다. 오류가 나오면 복사해 둔 것으로 되돌린다.
 
 키에는 암호가 없다. 기기를 잃어버리면 운영진에게 알려야 한다고 부원에게 말한다. 운영진이 PC에서 그 키를 지운다.
 
-## 3. 부원이 비밀번호를 한 번 넣는다
+## 3. 부원이 한 줄을 돌린다
 
-AI는 비밀번호를 넣지 못한다. 아래 한 줄을 부원에게 보여 주고, 자기 터미널에서 돌려 달라고 한다. Windows에서는 명령 프롬프트(cmd)가 아니라 PowerShell에서 돌리게 한다. PowerShell 5.1·7과 bash에서 같은 줄이다(줄 끝 `\r`과 UTF-8 BOM을 PC 쪽에서 떼고 적는다).
+비밀번호를 넣는 일이라 AI가 대신 돌리지 않는다. 부원에게 아래를 안내하고 끝나면 알려 달라고 한다.
 
-```bash
-cat ~/.ssh/ssc_pc.pub | ssh ssc-pc "umask 077; mkdir -p .ssh; tr -d '\r' | sed '1s/^\xef\xbb\xbf//' >> .ssh/authorized_keys"
-```
+1. 새 터미널 창을 연다. Windows는 시작 메뉴에서 `PowerShell`, macOS는 Spotlight에서 `터미널`을 찾는다.
+2. 이 줄을 넣고 Enter를 누른다.
 
-처음에는 PC의 키를 믿을지 묻는다. `yes`를 넣는다. 비밀번호를 다섯 번 틀리면 한 시간 막힐 수 있다.
+   ```bash
+   ssh ssc-pc-key
+   ```
+
+3. `password:`가 나오면 30초 안에 PC의 비밀번호를 넣는다. 넣는 글자는 화면에 보이지 않는다.
+4. 처음 로그인이면 PC가 비밀번호를 바꾸게 한다. 지금 비밀번호를 한 번 더 넣고 새 비밀번호를 두 번 넣는다. 바꾸면 연결이 끊기는 것이 정상이다.
+5. 끝에 `DONE`이 나오면 다 됐다. 나오지 않았으면 같은 줄을 한 번 더 돌린다. 비밀번호를 바꿨으면 이번에는 새 비밀번호를 넣는다. 여러 번 돌려도 괜찮다. 그래도 나오지 않으면 화면에 나온 말을 AI에게 알려 준다.
+
+비밀번호를 다섯 번 틀리면 한 시간 막힐 수 있다. 세 번 틀려 `Permission denied`로 끝나면 더 넣지 말고 운영진에게 계정 이름과 비밀번호를 확인하게 한다. 너무 짧거나 쉬운 새 비밀번호는 거절되고, 그때는 첫 비밀번호가 그대로다.
 
 ## 4. 확인한다
 

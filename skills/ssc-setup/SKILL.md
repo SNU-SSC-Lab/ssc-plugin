@@ -21,9 +21,9 @@ Codex처럼 명령을 격리 공간(sandbox)에서 돌리는 도구면 이 스�
 | `Connection timed out`, `Operation timed out` | 설정을 고치지 않는다. 부원에게 Tailscale을 켜 달라고 한다. 그래도 안 되면 PC가 꺼진 것일 수 있으니 운영진에게 묻게 한다 |
 | `Host key verification failed` | `~/.ssh/ssc_pc.hosts`가 없으면 1번부터 한다. 있으면 2번의 줄과 글자까지 같은지 본다. 같은데도 나오면 멈춘다 |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | 바로 위와 같다 |
-| `Bad owner or permissions` (Windows) | 다른 계정도 `config`를 고칠 수 있어서 `ssh`가 거절했다. PowerShell에서 `icacls "$HOME\.ssh\config" /inheritance:r /grant:r "${env:USERNAME}:F"`를 돌리고 다시 한다 |
+| `Bad owner or permissions` (Windows) | 그 파일을 다른 계정도 고칠 수 있어서 `ssh`가 거절했다. 권한을 직접 고치지 않는다. 멈추고 나온 말을 운영진에게 보이게 한다 |
 
-멈출 때는 다른 기계가 PC인 척하는 것일 수 있다고 말하고 운영진에게 먼저 묻게 한다. 저장된 키를 지우거나 확인을 끄지 않는다.
+호스트 키 때문에 멈출 때는 다른 기계가 PC인 척하는 것일 수 있다고 말하고 운영진에게 먼저 묻게 한다. 저장된 키를 지우거나 확인을 끄지 않는다.
 
 ## 1. 주소를 찾고 계정을 묻는다
 
@@ -81,7 +81,7 @@ Host *
 ```
 
 - 끝의 `Host *`를 빼지 않는다. 없으면 부원의 파일 맨 앞에 있던 `Include` 같은 줄이 `ssc-pc-key`에만 듣고, 다른 접속이 안 될 수 있다.
-- 고치기 전에 `config`를 `config.bak-<날짜와 시각>`으로 복사한다. 다른 줄은 건드리지 않는다.
+- `config`가 이미 있으면 고치기 전에 `config.bak-<날짜와 시각>`으로 복사한다. 다른 줄은 건드리지 않는다.
 - 두 파일은 파일을 고치는 도구로 쓴다. 인코딩은 BOM이 없는 UTF-8이다. PowerShell의 `>>`로 더하면 UTF-16이 되어 모든 SSH 연결이 안 된다.
 - `ssh -G ssc-pc`를 돌려 `hostname`과 `user`가 맞는지 본다. 오류가 나오면 복사해 둔 것으로 되돌린다.
 
